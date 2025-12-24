@@ -1,0 +1,51 @@
+services:
+  backend:
+    build:
+      context: ./todo-service
+      dockerfile: Dockerfile
+    container_name: backend
+    restart: always
+    ports:
+      - "4000:4000"
+    environment:
+      DATABASE_URL: "mongodb://mongo:27017/mydb"
+      REDIS_URL: "redis://redis:6379"
+    depends_on:
+      - mongo
+      - redis
+    volumes:
+      - ./todo-service:/app 
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: "http://localhost:4000"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app  # live reload pour Next.js
+
+  mongo:
+    image: mongo:7.0
+    container_name: mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:8.2-alpine
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+volumes:
+  mongo_data:
